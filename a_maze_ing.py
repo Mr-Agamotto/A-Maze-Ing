@@ -1,3 +1,5 @@
+"""Run the A-Maze-ing command-line application."""
+
 import os
 from typing import Any
 import sys
@@ -7,6 +9,7 @@ from mazegen.maze import Maze
 
 
 def parser(content: str) -> dict[str, Any]:
+    """Parse configuration text and validate its required settings."""
     config_dict: dict[str, Any] = {}
     lines = content.split('\n')
 
@@ -57,6 +60,7 @@ def parser(content: str) -> dict[str, Any]:
 
 
 def input_checker(argv: list[str]) -> str:
+    """Validate command-line arguments and return the configuration filename."""
     if len(argv) != 2:
         raise ValueError("Invalid format! correct format: python3 a_maze_ing.py <config_filename>")
 
@@ -64,6 +68,7 @@ def input_checker(argv: list[str]) -> str:
 
 
 def build_maze(config_dict: dict[str, Any]) -> Maze:
+    """Build a maze instance from parsed configuration values."""
     return Maze(
         width=config_dict["WIDTH"],
         height=config_dict["HEIGHT"],
@@ -76,6 +81,7 @@ def build_maze(config_dict: dict[str, Any]) -> Maze:
 
 
 def main() -> int:
+    """Run the application loop and return the process exit status."""
     try:
         filename = input_checker(sys.argv)
         with open(filename, "r", encoding="utf-8") as config_file_obj:

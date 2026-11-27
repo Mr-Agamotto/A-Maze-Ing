@@ -1,0 +1,24 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  mazegen — build configuration for the reusable maze generator package.
+#  `make package` turns this into mazegen-1.0.0-py3-none-any.whl and
+#  mazegen-1.0.0.tar.gz at the root of the repository.
+# ─────────────────────────────────────────────────────────────────────────────
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mazegen"
+version = "1.0.0"
+description = "Reusable maze generator: perfect mazes and Pac-Man-style boards with a 42 pattern."
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE.md"]
+authors = [{ name = "riccastr" }, { name = "mpinto-d" }]
+dependencies = []
+
+[tool.setuptools]
+# Only ship the reusable package. Without this line setuptools also finds
+# a_maze_ing.py and ops.py in the flat layout and refuses to build.
+packages = ["mazegen"]

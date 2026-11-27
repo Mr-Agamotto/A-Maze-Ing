@@ -1,1 +1,6 @@
 __pycache__
+.venv/
+.venv-check/
+.mypy_cache/
+build/
+*.egg-info/
