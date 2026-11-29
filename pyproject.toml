@@ -1,9 +1,3 @@
-# ─────────────────────────────────────────────────────────────────────────────
-#  mazegen — build configuration for the reusable maze generator package.
-#  `make package` turns this into mazegen-1.0.0-py3-none-any.whl and
-#  mazegen-1.0.0.tar.gz at the root of the repository.
-# ─────────────────────────────────────────────────────────────────────────────
-
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
