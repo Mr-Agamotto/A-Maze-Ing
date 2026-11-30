@@ -1,5 +1,6 @@
 """Provide terminal menu helpers for the application."""
 
+
 def menu() -> str:
     """Display the main menu and return the user's selected choice."""
     print("=== A-Maze-ing ===")

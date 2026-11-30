@@ -22,13 +22,17 @@ class Maze:
     ) -> None:
         """Initialize a maze with validated dimensions and endpoints."""
         if width < 3 or height < 3:
-            raise ValueError("Maze must be at least 3x3 to stay structurally valid.")
+            raise ValueError(
+                "Maze must be at least 3x3 to stay structurally valid."
+            )
         if entry_coords == exit_coords:
             raise ValueError("Entry and exit must be different cells.")
         for coords in (entry_coords, exit_coords):
             x, y = coords
             if not (0 <= x < width and 0 <= y < height):
-                raise ValueError(f"Coordinates {coords} are outside the maze bounds.")
+                raise ValueError(
+                    f"Coordinates {coords} are outside the maze bounds."
+                )
 
         self.width = width
         self.height = height
@@ -53,7 +57,12 @@ class Maze:
         """Return whether the coordinates lie within the maze grid."""
         return 0 <= x < self.width and 0 <= y < self.height
 
-    def neighbor_coords(self, x: int, y: int, direction: str) -> tuple[int, int]:
+    def neighbor_coords(
+        self,
+        x: int,
+        y: int,
+        direction: str
+    ) -> tuple[int, int]:
         """Return the coordinates of the neighboring cell in one direction."""
         dx, dy = DELTA[direction]
         return x + dx, y + dy

@@ -15,11 +15,16 @@ class Cell:
     x: int
     y: int
     walls: dict[str, bool] = field(
-        default_factory=lambda: {NORTH: True, EAST: True, SOUTH: True, WEST: True}
+        default_factory=lambda:
+        {
+            NORTH: True,
+            EAST: True,
+            SOUTH: True,
+            WEST: True
+        }
     )
     visited: bool = False
     is_stamped: bool = False
-
 
     def has_wall(self, direction: str) -> bool:
         """Return whether the wall in the given direction is present."""
