@@ -1,7 +1,5 @@
 MAIN         := a_maze_ing.py
-APP_FILES    := $(MAIN) ops.py
 CONFIG       ?= config.txt
-PACKAGE      := mazegen
 
 PY           := python3
 VENV         := .venv
@@ -9,9 +7,6 @@ PYTHON       := $(VENV)/bin/python
 PIP          := $(PYTHON) -m pip --disable-pip-version-check
 DEV_TOOLS    := flake8 mypy build
 TOOLS_STAMP  := $(VENV)/.dev-tools-installed
-
-TEST_DIR     ?= /tmp/a-maze-ing-package-test
-TEST_PY      := $(TEST_DIR)/venv/bin/python
 
 LINT_EXCLUDE := $(VENV),build,dist,*.egg-info
 MYPY_FLAGS   := --warn-return-any --warn-unused-ignores \
@@ -52,7 +47,7 @@ install: venv ## Create .venv and install flake8, mypy and build
 	@$(PIP) install --quiet $(DEV_TOOLS)
 	@touch $(TOOLS_STAMP)
 	@printf "$(GREEN)Installed in $(VENV): $(DEV_TOOLS)$(RESET)\n"
-	@printf "Next: make run   or   make package\n"
+	@printf "Next: make run\n"
 
 $(TOOLS_STAMP):
 	@$(MAKE) --no-print-directory install
@@ -86,11 +81,10 @@ clean: ## Remove caches and build leftovers
 	@rm -rf .mypy_cache build dist *.egg-info
 	@printf "$(GREEN)Caches removed.$(RESET)\n"
 
-fclean: clean package-clean ## clean + delete .venv and the test folder
+fclean: clean ## clean + delete .venv
 	@rm -rf $(VENV)
 	@printf "$(GREEN)Virtual environment removed.$(RESET)\n"
 
 re: fclean install ## Rebuild the environment from scratch
 
-.PHONY: help venv install run debug lint lint-strict package package-check \
-        package-run package-test package-clean clean fclean re
+.PHONY: help venv install run debug lint lint-strict clean fclean re
