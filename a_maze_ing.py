@@ -17,42 +17,74 @@ def parser(content: str) -> dict[str, Any]:
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         if "=" not in line:
-            raise ValueError(f"Configuration error on line {line_number}: expected KEY=VALUE.")
+            raise ValueError(
+             f"Configuration error on line {line_number}: expected KEY=VALUE."
+            )
         key, value = (part.strip() for part in line.split("=", 1))
         key = key.upper()
         if not key:
-            raise ValueError(f"Configuration error on line {line_number}: missing key.")
+            raise ValueError(
+             f"Configuration error on line {line_number}: missing key."
+            )
         if key in config_dict:
-            raise ValueError(f"Configuration error on line {line_number}: duplicate key '{key}'.")
+            raise ValueError(
+             f"Configuration error on line {line_number}:"
+             f" duplicate key '{key}'."
+            )
 
         if key in ("WIDTH", "HEIGHT"):
             try:
                 config_dict[key] = int(value)
             except ValueError as error:
-                raise ValueError(f"Configuration error: '{key}' must be a valid integer, but got '{value}'") from error
+                raise ValueError(
+                 f"Configuration error: '{key}' must be a valid integer, "
+                 f"but got '{value}'"
+                ) from error
         elif key in ("ENTRY", "EXIT"):
             coordinates = value.split(",")
             if len(coordinates) != 2:
-                raise ValueError(f"Configuration error: '{key}' must be two coordinates in x,y format.")
+                raise ValueError(
+                 f"Configuration error: '{key}' "
+                 f"must be two coordinates in x,y format."
+                )
             try:
-                config_dict[key] = tuple(int(coordinate.strip()) for coordinate in coordinates)
+                config_dict[key] = tuple(
+                    int(coordinate.strip()) for coordinate in coordinates
+                )
             except ValueError as error:
-                raise ValueError(f"Configuration error: '{key}' must contain two valid integers.") from error
+                raise ValueError(
+                 f"Configuration error: '{key}' "
+                 f"must contain two valid integers."
+                ) from error
         elif key == "PERFECT":
             if value.lower() not in ("true", "false"):
-                raise ValueError("Configuration error: 'PERFECT' must be True or False.")
+                raise ValueError(
+                 "Configuration error: 'PERFECT' must be True or False."
+                )
             config_dict[key] = value.lower() == "true"
         elif key == "SEED":
             config_dict[key] = value or None
         else:
             config_dict[key] = value
 
-    required_keys = ["WIDTH", "HEIGHT", "ENTRY", "EXIT", "PERFECT", "OUTPUT_FILE"]
+    required_keys = [
+        "WIDTH",
+        "HEIGHT",
+        "ENTRY",
+        "EXIT",
+        "PERFECT",
+        "OUTPUT_FILE"
+    ]
     for key in required_keys:
         if key not in config_dict:
-            raise ValueError(f"Configuration error: Missing required field '{key}' in config file.")
+            raise ValueError(
+             f"Configuration error: Missing required field '{key}' "
+             f"in config file."
+            )
     if config_dict["WIDTH"] * config_dict["HEIGHT"] > 50000:
-        raise ValueError("Configuration error: maze cannot exceed 50000 cells.")
+        raise ValueError(
+         "Configuration error: maze cannot exceed 50000 cells."
+        )
     if not config_dict["OUTPUT_FILE"]:
         raise ValueError("Configuration error: 'OUTPUT_FILE' cannot be empty.")
 
@@ -60,9 +92,14 @@ def parser(content: str) -> dict[str, Any]:
 
 
 def input_checker(argv: list[str]) -> str:
-    """Validate command-line arguments and return the configuration filename."""
+    """
+    Validate command-line arguments and return the configuration filename.
+    """
     if len(argv) != 2:
-        raise ValueError("Invalid format! correct format: python3 a_maze_ing.py <config_filename>")
+        raise ValueError(
+         "Invalid format! correct format: python3 "
+         "a_maze_ing.py <config_filename>"
+        )
 
     return argv[1]
 
@@ -99,7 +136,13 @@ def main() -> int:
                 if maze.logo_notice:
                     print(maze.logo_notice)
                 print(f"seed used: {maze.seed!r}")
-                print(maze.render_ascii(color_logo=True, show_path=show_path, wall_color_index=wall_color_index))
+                print(
+                    maze.render_ascii(
+                     color_logo=True,
+                     show_path=show_path,
+                     wall_color_index=wall_color_index
+                    )
+                )
                 maze.write_to_file()
                 display_needed = False
 
@@ -128,6 +171,7 @@ def main() -> int:
     except KeyboardInterrupt:
         print("\nInterrupted. Exiting.")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

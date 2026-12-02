@@ -104,21 +104,31 @@ class Maze:
         total_w = glyph_w * 2 + 1
 
         if self.width < total_w + 2 or self.height < glyph_h + 2:
-            self.logo_notice = f"Warning: 42 logo not drawn (maze must be at least {total_w + 2}x{glyph_h + 2})."
+            self.logo_notice = (
+                f"Warning: 42 logo not drawn (maze must be at least "
+                f"{total_w + 2}x{glyph_h + 2})."
+            )
             return
 
         start_x = (self.width - total_w) // 2
         start_y = (self.height - glyph_h) // 2
         logo_cells = [
             (x_offset + col_idx, row_idx)
-            for glyph, x_offset in ((self._GLYPH_4, 0), (self._GLYPH_2, glyph_w + 1))
+            for glyph, x_offset in (
+                (self._GLYPH_4, 0), (self._GLYPH_2, glyph_w + 1)
+            )
             for row_idx, row in enumerate(glyph)
             for col_idx, bit in enumerate(row)
             if bit
         ]
         endpoints = {self.entry_coords, self.exit_coords}
-        if any((start_x + dx, start_y + dy) in endpoints for dx, dy in logo_cells):
-            raise ValueError("ENTRY or EXIT overlaps the centered 42 logo; choose another cell.")
+        if any(
+         (start_x + dx, start_y + dy) in endpoints for dx, dy in logo_cells
+        ):
+            raise ValueError(
+                "ENTRY or EXIT overlaps the centered 42 logo; "
+                "choose another cell."
+            )
 
         for dx, dy in logo_cells:
             cell = self.cell(start_x + dx, start_y + dy)
@@ -130,20 +140,35 @@ class Maze:
         direction = self._direction_between((x1, y1), (x2, y2))
         return not self.cell(x1, y1).has_wall(direction)
 
-    def _would_create_large_open_area(self, x1: int, y1: int, x2: int, y2: int) -> bool:
+    def _would_create_large_open_area(
+        self,
+        x1: int,
+        y1: int,
+        x2: int,
+        y2: int
+    ) -> bool:
         """Return whether adding an edge would open a large area."""
         min_x, min_y = min(x1, x2), min(y1, y2)
         for top_x in range(min_x - 2, min_x + 1):
             for top_y in range(min_y - 2, min_y + 1):
-                if self._block_would_be_fully_open(top_x, top_y, (x1, y1), (x2, y2)):
+                if self._block_would_be_fully_open(
+                    top_x, top_y, (x1, y1), (x2, y2)
+                ):
                     return True
         return False
 
     def _block_would_be_fully_open(
-        self, top_x: int, top_y: int, pending_a: tuple[int, int], pending_b: tuple[int, int]
+        self,
+        top_x: int,
+        top_y: int,
+        pending_a: tuple[int, int],
+        pending_b: tuple[int, int]
     ) -> bool:
+
         """Return whether a 3-by-3 block would become fully open."""
-        cells = [(top_x + dx, top_y + dy) for dy in range(3) for dx in range(3)]
+        cells = [
+            (top_x + dx, top_y + dy) for dy in range(3) for dx in range(3)
+        ]
         if not all(self.in_bounds(x, y) for x, y in cells):
             return False
         if any(self.cell(x, y).is_stamped for x, y in cells):
@@ -229,7 +254,9 @@ class Maze:
                 if x == self.width - 1:
                     cell.add_wall(EAST)
 
-    def _all_internal_edges(self) -> list[tuple[tuple[int, int], tuple[int, int]]]:
+    def _all_internal_edges(self) -> list[
+        tuple[tuple[int, int], tuple[int, int]]
+    ]:
         """Return all candidate internal edges in the maze grid."""
         edges = []
         for x in range(self.width):
@@ -238,7 +265,10 @@ class Maze:
                     continue
                 for direction in (EAST, SOUTH):
                     nx, ny = self.neighbor_coords(x, y, direction)
-                    if self.in_bounds(nx, ny) and not self.cell(nx, ny).is_stamped:
+                    if (
+                     self.in_bounds(nx, ny)
+                     and not self.cell(nx, ny).is_stamped
+                    ):
                         edges.append(((x, y), (nx, ny)))
         return edges
 
@@ -336,10 +366,10 @@ class Maze:
             return set()
 
         path = set()
-        current: tuple[int, int] | None = target
-        while current is not None:
-            path.add(current)
-            current = previous[current]
+        node: tuple[int, int] | None = target
+        while node is not None:
+            path.add(node)
+            node = previous[node]
         return path
 
     def shortest_path_directions(self) -> str:
@@ -347,7 +377,9 @@ class Maze:
         start = self.entry_coords
         target = self.exit_coords
         queue = [start]
-        previous: dict[tuple[int, int], tuple[tuple[int, int], str] | None] = {start: None}
+        previous: dict[
+            tuple[int, int], tuple[tuple[int, int], str] | None
+        ] = {start: None}
 
         while queue:
             current = queue.pop(0)
@@ -369,13 +401,21 @@ class Maze:
         directions = []
         current = target
         while current != start:
-            previous_cell, direction = previous[current]  # type: ignore[misc]
+            step = previous[current]
+            if step is None:
+                break
+            previous_cell, direction = step
             directions.append(direction)
             current = previous_cell
         directions.reverse()
         return "".join(directions)
 
-    def render_ascii(self, color_logo: bool = True, show_path: bool = True, wall_color_index: int = 0) -> str:
+    def render_ascii(
+        self,
+        color_logo: bool = True,
+        show_path: bool = True,
+        wall_color_index: int = 0
+    ) -> str:
         """Render the maze as a colored or plain ASCII string."""
         green = "\033[32m"
         red = "\033[31m"
@@ -397,13 +437,22 @@ class Maze:
                 cell = self.cell(x, y)
                 above_stamped = y > 0 and self.cell(x, y - 1).is_stamped
                 left_stamped = x > 0 and self.cell(x - 1, y).is_stamped
-                corner_stamped = cell.is_stamped or above_stamped or left_stamped
+                corner_stamped = (
+                 cell.is_stamped or above_stamped or left_stamped
+                )
                 if x > 0:
-                    corner_stamped = corner_stamped or self.cell(x - 1, y - 1 if y > 0 else y).is_stamped
+                    corner_stamped = (
+                     corner_stamped or
+                     self.cell(x - 1, y - 1 if y > 0 else y).is_stamped
+                    )
                 corner_color = red if corner_stamped else wall_color
-                top_wall_color = red if cell.is_stamped or above_stamped else wall_color
+                top_wall_color = (
+                 red if cell.is_stamped or above_stamped else wall_color
+                )
                 top += color_token("+", corner_color)
-                top += color_token("--" if cell.has_wall(NORTH) else "  ", top_wall_color)
+                top += color_token(
+                 "--" if cell.has_wall(NORTH) else "  ", top_wall_color
+                )
 
                 marker = " "
                 if (x, y) == self.entry_coords:
@@ -412,27 +461,47 @@ class Maze:
                     marker = "E"
                 elif (x, y) in path:
                     marker = "■"
-                side += color_token("|" if cell.has_wall(WEST) else " ", red if cell.is_stamped or left_stamped else wall_color)
+                side += color_token(
+                 "|" if cell.has_wall(WEST) else " ", red if
+                 cell.is_stamped or left_stamped else wall_color
+                )
                 side += color_token(marker, blue if marker == "■" else green)
                 side += " "
-            last_above_stamped = y > 0 and self.cell(self.width - 1, y - 1).is_stamped
-            right_corner_color = red if self.cell(self.width - 1, y).is_stamped or last_above_stamped else wall_color
+            last_above_stamped = (
+             y > 0 and self.cell(self.width - 1, y - 1).is_stamped
+            )
+            right_corner_color = (
+             red if self.cell(self.width - 1, y).is_stamped
+             or last_above_stamped else wall_color
+            )
             lines.append(top + color_token("+", right_corner_color))
             last_cell = self.cell(self.width - 1, y)
-            east_wall = color_token("|" if last_cell.has_wall(EAST) else " ", red if last_cell.is_stamped else wall_color)
+            east_wall = color_token(
+             "|" if last_cell.has_wall(EAST) else " ",
+             red if last_cell.is_stamped else wall_color
+            )
             lines.append(side + east_wall)
         bottom = "".join(
             color_token(
                 "+",
-                red if self.cell(x, self.height - 1).is_stamped or (x > 0 and self.cell(x - 1, self.height - 1).is_stamped) else wall_color,
+                red if self.cell(x, self.height - 1).is_stamped
+                or (x > 0 and self.cell(x - 1, self.height - 1).is_stamped)
+                else wall_color,
             )
             + color_token(
-                "--" if self.cell(x, self.height - 1).has_wall(SOUTH) else "  ",
-                red if self.cell(x, self.height - 1).is_stamped else wall_color,
+                "--" if self.cell(x, self.height - 1).has_wall(SOUTH)
+                else "  ",
+                red if self.cell(x, self.height - 1).is_stamped
+                else wall_color,
             )
             for x in range(self.width)
         )
-        lines.append(bottom + color_token("+", red if self.cell(self.width - 1, self.height - 1).is_stamped else wall_color))
+        lines.append(
+         bottom + color_token("+", red if (
+            self.cell(self.width - 1, self.height - 1).is_stamped)
+            else wall_color
+            )
+        )
         return "\n".join(lines)
 
     def _cell_hex_code(self, x: int, y: int) -> str:
