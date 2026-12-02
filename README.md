@@ -68,6 +68,76 @@ If something in the file is wrong (missing key, line without `=`, letters instea
 
 We use the **recursive backtracker**, which is a randomized depth-first search. We wrote it with a list used as a stack instead of real recursion.
 
+1. Before carving anything, the cells of the "42" are closed on all *This project has been created as part of the 42 curriculum by riccastr, mpinto-d.*
+
+# A-Maze-ing
+
+## Description
+
+A-Maze-ing is a maze generator written in Python. It reads a configuration file, generates a random maze and draws it in the terminal. The maze always contains a "42" made of fully closed cells, and every other cell can be reached.
+
+There are two kinds of maze:
+
+- **Perfect** (`PERFECT=True`): exactly one path between any two cells, so one single path from the entry to the exit.
+- **Pac-Man board** (`PERFECT=False`): the whole board is connected, it has many loops so there is always more than one route, and dead ends are removed.
+
+The maze is also written to an output file, one hexadecimal digit per cell (each bit is a wall), followed by the entry, the exit and the shortest path as a string of `N`, `E`, `S`, `W`.
+
+The generator itself is a separate package, `mazegen`, so it can be installed with pip and reused in other projects.
+
+## Instructions
+
+You need Python 3.10 or later and `make`. The program only uses the standard library.
+
+```bash
+make install   # creates .venv and installs flake8, mypy and build
+make run       # runs: python a_maze_ing.py config.txt
+```
+
+You can also run it without make:
+
+```bash
+python3 a_maze_ing.py config.txt
+```
+
+To use another configuration file: `make run CONFIG=my_config.txt`.
+
+## Configuration file
+
+One `KEY=VALUE` per line. Lines starting with `#` are comments and empty lines are ignored. Spaces around the key and the value are ignored, keys are not case sensitive, and the same key can't appear twice. Unknown keys are ignored.
+
+```
+WIDTH=30
+HEIGHT=15
+ENTRY=0,0
+EXIT=29,1
+OUTPUT_FILE=maze.txt
+PERFECT=false
+SEED=
+```
+
+| Key | Mandatory | Value |
+|---|---|---|
+| `WIDTH` | yes | number of columns, integer, at least 3 |
+| `HEIGHT` | yes | number of rows, integer, at least 3. `WIDTH × HEIGHT` can't be more than 50000 |
+| `ENTRY` | yes | entry cell as `x,y` |
+| `EXIT` | yes | exit cell as `x,y`, different from `ENTRY` |
+| `OUTPUT_FILE` | yes | file where the maze is written, can't be empty |
+| `PERFECT` | yes | `True` or `False` (any case) |
+| `SEED` | no | any text. The same seed always gives the same maze. If it's empty or missing, every run gives a different maze |
+
+Coordinates start at `0,0` in the top left corner. `x` is the column and `y` is the row. `ENTRY` and `EXIT` must be inside the maze and can't be on a cell of the "42".
+
+The "42" needs a maze of at least 13×9. In a smaller maze it is not drawn and the program prints a warning.
+
+If something in the file is wrong (missing key, line without `=`, letters instead of numbers, bad boolean, bad coordinates, coordinates outside the maze...), the program prints an error message saying what is wrong and exits.
+
+## Maze generation algorithm
+
+### The algorithm
+
+We use the **recursive backtracker**, which is a randomized depth-first search. We wrote it with a list used as a stack instead of real recursion.
+
 1. Before carving anything, the cells of the "42" are closed on all four sides and marked so the algorithm never enters them.
 2. Start at the entry and push it on the stack.
 3. Look at the cell on top of the stack and list its neighbours that are inside the maze, not part of the 42 and not visited yet.
@@ -97,7 +167,13 @@ The shortest path is found with a breadth-first search from the entry.
 
 The reusable part is the `mazegen` package: the `Maze` class in `mazegen/maze.py` and the `Cell` class in `mazegen/cell.py`. `a_maze_ing.py` and `ops.py` are only the program around it.
 
-Install it from the file at the root of the repository:
+To build the package again from the sources (after `make install`):
+
+```bash
+.venv/bin/python -m build --outdir .
+```
+
+This creates `mazegen-1.0.0-py3-none-any.whl` and `mazegen-1.0.0.tar.gz` at the root of the repository. Install it with:
 
 ```bash
 pip install mazegen-1.0.0-py3-none-any.whl
@@ -151,8 +227,7 @@ print(maze.shortest_path_directions())  # "SSSENNENESSSENEESENE..."
 
 We planned to first get the generator and the output file working, then the terminal display and the menu, and to finish with the norm and the package.
 
-How it went: we started strong meeting at one of our places and working and were motivated followed by a brief period of procrastination and being busy
-with other projects but we got there eventually!
+How it went: we started strong meeting at one of our places and working and were motivated followed by a brief period of procrastination and being busy with other projects but we got there eventually!
 
 ### What worked well and what could be improved
 
