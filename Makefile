@@ -75,45 +75,6 @@ lint-strict: $(TOOLS_STAMP) ## flake8 + mypy --strict
 	$(VENV)/bin/flake8 . --extend-exclude '$(LINT_EXCLUDE)'
 	$(VENV)/bin/mypy . --strict
 
-##@ Packaging
-
-package: $(TOOLS_STAMP) ## 1. Rebuild mazegen-*.whl and mazegen-*.tar.gz
-	@rm -f $(PACKAGE)-*.whl $(PACKAGE)-*.tar.gz
-	@$(PYTHON) -m build --quiet --outdir .
-	@rm -rf build *.egg-info
-	@printf "$(GREEN)Package rebuilt:$(RESET)\n"
-	@ls -l $(PACKAGE)-*.whl $(PACKAGE)-*.tar.gz
-
-package-check: ## 2. Install it in a separate venv and test it
-	@ls $(PACKAGE)-*.whl >/dev/null 2>&1 || \
-		{ printf "No $(PACKAGE)-*.whl found, run: make package\n"; exit 1; }
-	@rm -rf $(TEST_DIR)
-	@mkdir -p $(TEST_DIR)
-	@$(PY) -m venv $(TEST_DIR)/venv
-	@$(TEST_PY) -m pip install --quiet --disable-pip-version-check \
-		$(PACKAGE)-*.whl
-	@cp $(APP_FILES) $(CONFIG) $(TEST_DIR)/
-	@printf "Separate venv and program copy in $(TEST_DIR)\n"
-	@cd $(TEST_DIR) && $(TEST_PY) -c 'import sys, mazegen; \
-		print("mazegen imported from", mazegen.__file__); \
-		sys.exit("site-packages" not in mazegen.__file__)' || \
-		{ printf "That is not the installed package.\n"; exit 1; }
-	@cd $(TEST_DIR) && printf '4\n' | \
-		$(TEST_PY) $(MAIN) $(notdir $(CONFIG)) >/dev/null
-	@printf "$(GREEN)$(MAIN) works with the installed package.$(RESET)\n"
-
-package-run: ## 3. Use the program with the installed package
-	@test -x $(TEST_PY) || $(MAKE) --no-print-directory package-check
-	@cd $(TEST_DIR) && $(TEST_PY) $(MAIN) $(notdir $(CONFIG))
-
-package-test: ## Steps 1, 2 and 3 in one go (the evaluation flow)
-	@$(MAKE) --no-print-directory package
-	@$(MAKE) --no-print-directory package-check
-	@$(MAKE) --no-print-directory package-run
-
-package-clean: ## Delete the package test folder
-	@rm -rf $(TEST_DIR)
-	@printf "$(GREEN)Removed $(TEST_DIR)$(RESET)\n"
 
 ##@ Cleanup
 
