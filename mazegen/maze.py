@@ -65,7 +65,7 @@ class Maze:
         return x + dx, y + dy
 
     @staticmethod
-    def _direction_between(a: tuple[int, int], b: tuple[int, int]) -> str:
+    def direction_between(a: tuple[int, int], b: tuple[int, int]) -> str:
         """Return the direction connecting two adjacent cells."""
         ax, ay = a
         bx, by = b
@@ -94,7 +94,7 @@ class Maze:
         [1, 1, 1, 1, 1],
     ]
 
-    def _stamp_42_pattern(self) -> None:
+    def stamp_42_pattern(self) -> None:
         """Stamp the centered 42 logo onto eligible maze cells."""
         glyph_h = len(self._GLYPH_4)
         glyph_w = len(self._GLYPH_4[0])
@@ -132,12 +132,12 @@ class Maze:
             cell.is_stamped = True
             cell.walls = {NORTH: True, EAST: True, SOUTH: True, WEST: True}
 
-    def _edge_open(self, x1: int, y1: int, x2: int, y2: int) -> bool:
+    def edge_open(self, x1: int, y1: int, x2: int, y2: int) -> bool:
         """Return whether the edge between two cells is open."""
         direction = self._direction_between((x1, y1), (x2, y2))
         return not self.cell(x1, y1).has_wall(direction)
 
-    def _would_create_large_open_area(
+    def would_create_large_open_area(
         self,
         x1: int,
         y1: int,
@@ -154,7 +154,7 @@ class Maze:
                     return True
         return False
 
-    def _block_would_be_fully_open(
+    def block_would_be_fully_open(
         self,
         top_x: int,
         top_y: int,
@@ -189,13 +189,13 @@ class Maze:
                     return False
         return True
 
-    def _carve(self, x1: int, y1: int, x2: int, y2: int) -> None:
+    def carve(self, x1: int, y1: int, x2: int, y2: int) -> None:
         """Remove walls between two adjacent cells."""
         direction = self._direction_between((x1, y1), (x2, y2))
         self.cell(x1, y1).remove_wall(direction)
         self.cell(x2, y2).remove_wall(OPPOSITE[direction])
 
-    def _usable_neighbors(self, x: int, y: int) -> list[tuple[int, int]]:
+    def usable_neighbors(self, x: int, y: int) -> list[tuple[int, int]]:
         """Return in-bounds neighbors that are not stamped cells."""
         result = []
         for direction in (NORTH, EAST, SOUTH, WEST):
@@ -204,7 +204,7 @@ class Maze:
                 result.append((nx, ny))
         return result
 
-    def _generate_spanning_tree(self) -> None:
+    def generate_spanning_tree(self) -> None:
         """Generate the maze's spanning-tree passages."""
         start = self.entry_coords
 
@@ -227,7 +227,7 @@ class Maze:
             self.cell(nx, ny).visited = True
             stack.append((nx, ny))
 
-    def _all_internal_edges(self) -> list[
+    def all_internal_edges(self) -> list[
         tuple[tuple[int, int], tuple[int, int]]
     ]:
         """Return all candidate internal edges in the maze grid."""
@@ -245,7 +245,7 @@ class Maze:
                         edges.append(((x, y), (nx, ny)))
         return edges
 
-    def _add_loops(self, loop_count: int) -> None:
+    def add_loops(self, loop_count: int) -> None:
         """Open additional edges until the requested loop count is reached."""
         edges = self._all_internal_edges()
         self.rng.shuffle(edges)
@@ -260,7 +260,7 @@ class Maze:
             self._carve(x1, y1, x2, y2)
             added += 1
 
-    def _reduce_dead_ends(self, max_passes: int = 2) -> None:
+    def reduce_dead_ends(self, max_passes: int = 2) -> None:
         """Open passages to reduce the number of dead ends."""
         for _ in range(max_passes):
             dead_ends = [
@@ -454,7 +454,7 @@ class Maze:
         )
         return "\n".join(lines)
 
-    def _cell_hex_code(self, x: int, y: int) -> str:
+    def cell_hex_code(self, x: int, y: int) -> str:
         """Return the hexadecimal wall code for one cell."""
         cell = self.cell(x, y)
         value = 0
