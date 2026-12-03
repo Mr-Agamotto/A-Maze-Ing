@@ -464,7 +464,7 @@ class Maze:
             value |= 1 << 1
         if cell.has_wall(SOUTH):
             value |= 1 << 2
-        if cell.has_wall(WEST): 
+        if cell.has_wall(WEST):
             value |= 1 << 3
         return format(value, "X")
 
