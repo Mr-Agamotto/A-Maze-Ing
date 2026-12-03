@@ -4,7 +4,6 @@ import os
 from typing import Any
 import sys
 import ops
-
 from mazegen.maze import Maze
 
 
@@ -81,6 +80,12 @@ def parser(content: str) -> dict[str, Any]:
              f"Configuration error: Missing required field '{key}' "
              f"in config file."
             )
+    numbers = [config_dict["WIDTH"], config_dict["HEIGHT"],
+               *config_dict["ENTRY"], *config_dict["EXIT"]]
+    if any(number < 0 for number in numbers):
+        raise ValueError(
+         "Configuration error: negative values are not allowed."
+        )
     if config_dict["WIDTH"] * config_dict["HEIGHT"] > 50000:
         raise ValueError(
          "Configuration error: maze cannot exceed 50000 cells."
@@ -109,10 +114,10 @@ def build_maze(config_dict: dict[str, Any]) -> Maze:
     return Maze(
         width=config_dict["WIDTH"],
         height=config_dict["HEIGHT"],
-        entry_coords=tuple(config_dict["ENTRY"]),
-        exit_coords=tuple(config_dict["EXIT"]),
-        output_filename=config_dict.get("OUTPUT_FILE", "maze_output.txt"),
-        is_perfect_maze=config_dict.get("PERFECT", False),
+        entry_coords=config_dict["ENTRY"],
+        exit_coords=config_dict["EXIT"],
+        output_filename=config_dict["OUTPUT_FILE"],
+        is_perfect_maze=config_dict["PERFECT"],
         seed=config_dict.get("SEED"),
     )
 

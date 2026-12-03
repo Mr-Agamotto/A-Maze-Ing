@@ -89,7 +89,7 @@ The shortest path is found with a breadth-first search from the entry.
 
 - It gives a perfect maze directly, so `PERFECT=True` needs nothing more.
 - It is simple to write and easy to explain step by step.
-- Keeping the 42 out is easy: those cells are just never added to the stack.
+- 42 symbol handling becomes trivial.
 - With the stack instead of recursion it works on big mazes without hitting Python's recursion limit.
 - All the random choices go through one `random.Random(seed)`, so the same seed always rebuilds the same maze.
 

@@ -34,17 +34,9 @@ class Cell:
         """Remove the wall in the given direction."""
         self.walls[direction] = False
 
-    def add_wall(self, direction: str) -> None:
-        """Add the wall in the given direction."""
-        self.walls[direction] = True
-
     def wall_count(self) -> int:
         """Return the number of walls surrounding this cell."""
         return sum(self.walls.values())
-
-    def is_fully_closed(self) -> bool:
-        """Return whether all walls around this cell are present."""
-        return all(self.walls.values())
 
     def is_dead_end(self) -> bool:
         """Return whether this cell is an un-stamped dead end."""

@@ -1,9 +1,6 @@
 """Generate and render maze grids."""
 
-from __future__ import annotations
-
 import random
-
 from mazegen.cell import Cell, NORTH, EAST, SOUTH, WEST, OPPOSITE, DELTA
 
 
@@ -210,8 +207,6 @@ class Maze:
     def _generate_spanning_tree(self) -> None:
         """Generate the maze's spanning-tree passages."""
         start = self.entry_coords
-        if self.cell(*start).is_stamped:
-            start = self._first_free_cell()
 
         stack = [start]
         self.cell(*start).visited = True
@@ -232,28 +227,6 @@ class Maze:
             self.cell(nx, ny).visited = True
             stack.append((nx, ny))
 
-    def _first_free_cell(self) -> tuple[int, int]:
-        """Return the first cell not covered by the stamped pattern."""
-        for x in range(self.width):
-            for y in range(self.height):
-                if not self.cell(x, y).is_stamped:
-                    return (x, y)
-        raise RuntimeError("No free cell available to start generation.")
-
-    def _apply_border(self) -> None:
-        """Add walls along the outer border of the maze."""
-        for x in range(self.width):
-            for y in range(self.height):
-                cell = self.cell(x, y)
-                if y == 0:
-                    cell.add_wall(NORTH)
-                if y == self.height - 1:
-                    cell.add_wall(SOUTH)
-                if x == 0:
-                    cell.add_wall(WEST)
-                if x == self.width - 1:
-                    cell.add_wall(EAST)
-
     def _all_internal_edges(self) -> list[
         tuple[tuple[int, int], tuple[int, int]]
     ]:
@@ -271,26 +244,6 @@ class Maze:
                     ):
                         edges.append(((x, y), (nx, ny)))
         return edges
-
-    def _open_corners_and_centre(self) -> None:
-        """Open selected corner and center cells to create variety."""
-        targets = [
-            (0, 0),
-            (self.width - 1, 0),
-            (0, self.height - 1),
-            (self.width - 1, self.height - 1),
-            (self.width // 2, self.height // 2),
-        ]
-        for (x, y) in targets:
-            if self.cell(x, y).is_stamped:
-                continue
-            if self.cell(x, y).wall_count() == 4:
-                neighbors = self._usable_neighbors(x, y)
-                self.rng.shuffle(neighbors)
-                for nx, ny in neighbors:
-                    if not self._would_create_large_open_area(x, y, nx, ny):
-                        self._carve(x, y, nx, ny)
-                        break
 
     def _add_loops(self, loop_count: int) -> None:
         """Open additional edges until the requested loop count is reached."""
@@ -334,12 +287,9 @@ class Maze:
         self._generate_spanning_tree()
 
         if not self.is_perfect_maze:
-            self._open_corners_and_centre()
             loop_target = max(2, (self.width * self.height) // 25)
             self._add_loops(loop_target)
             self._reduce_dead_ends()
-
-        self._apply_border()
 
     def shortest_path(self) -> set[tuple[int, int]]:
         """Return the set of cells in a shortest path between endpoints."""
@@ -514,7 +464,7 @@ class Maze:
             value |= 1 << 1
         if cell.has_wall(SOUTH):
             value |= 1 << 2
-        if cell.has_wall(WEST):
+        if cell.has_wall(WEST): 
             value |= 1 << 3
         return format(value, "X")
 
