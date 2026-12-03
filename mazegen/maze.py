@@ -223,7 +223,7 @@ class Maze:
                 stack.pop()
                 continue
             nx, ny = self.rng.choice(candidates)
-            self._carve(x, y, nx, ny)
+            self.carve(x, y, nx, ny)
             self.cell(nx, ny).visited = True
             stack.append((nx, ny))
 
