@@ -134,7 +134,7 @@ class Maze:
 
     def edge_open(self, x1: int, y1: int, x2: int, y2: int) -> bool:
         """Return whether the edge between two cells is open."""
-        direction = self._direction_between((x1, y1), (x2, y2))
+        direction = self.direction_between((x1, y1), (x2, y2))
         return not self.cell(x1, y1).has_wall(direction)
 
     def would_create_large_open_area(
@@ -148,7 +148,7 @@ class Maze:
         min_x, min_y = min(x1, x2), min(y1, y2)
         for top_x in range(min_x - 2, min_x + 1):
             for top_y in range(min_y - 2, min_y + 1):
-                if self._block_would_be_fully_open(
+                if self.block_would_be_fully_open(
                     top_x, top_y, (x1, y1), (x2, y2)
                 ):
                     return True
@@ -175,7 +175,7 @@ class Maze:
             """Return whether one pair of pending or existing cells is open."""
             if (a, b) in ((pending_a, pending_b), (pending_b, pending_a)):
                 return True
-            return self._edge_open(*a, *b)
+            return self.edge_open(*a, *b)
 
         for dy in range(3):
             for dx in range(2):
@@ -191,7 +191,7 @@ class Maze:
 
     def carve(self, x1: int, y1: int, x2: int, y2: int) -> None:
         """Remove walls between two adjacent cells."""
-        direction = self._direction_between((x1, y1), (x2, y2))
+        direction = self.direction_between((x1, y1), (x2, y2))
         self.cell(x1, y1).remove_wall(direction)
         self.cell(x2, y2).remove_wall(OPPOSITE[direction])
 
@@ -215,9 +215,9 @@ class Maze:
             x, y = stack[-1]
             candidates = [
                 (nx, ny)
-                for nx, ny in self._usable_neighbors(x, y)
+                for nx, ny in self.usable_neighbors(x, y)
                 if not self.cell(nx, ny).visited
-                and not self._would_create_large_open_area(x, y, nx, ny)
+                and not self.would_create_large_open_area(x, y, nx, ny)
             ]
             if not candidates:
                 stack.pop()
@@ -247,17 +247,17 @@ class Maze:
 
     def add_loops(self, loop_count: int) -> None:
         """Open additional edges until the requested loop count is reached."""
-        edges = self._all_internal_edges()
+        edges = self.all_internal_edges()
         self.rng.shuffle(edges)
         added = 0
         for (x1, y1), (x2, y2) in edges:
             if added >= loop_count:
                 break
-            if self._edge_open(x1, y1, x2, y2):
+            if self.edge_open(x1, y1, x2, y2):
                 continue
-            if self._would_create_large_open_area(x1, y1, x2, y2):
+            if self.would_create_large_open_area(x1, y1, x2, y2):
                 continue
-            self._carve(x1, y1, x2, y2)
+            self.carve(x1, y1, x2, y2)
             added += 1
 
     def reduce_dead_ends(self, max_passes: int = 2) -> None:
@@ -273,23 +273,23 @@ class Maze:
             for (x, y) in dead_ends:
                 candidates = [
                     (nx, ny)
-                    for nx, ny in self._usable_neighbors(x, y)
-                    if not self._edge_open(x, y, nx, ny)
-                    and not self._would_create_large_open_area(x, y, nx, ny)
+                    for nx, ny in self.usable_neighbors(x, y)
+                    if not self.edge_open(x, y, nx, ny)
+                    and not self.would_create_large_open_area(x, y, nx, ny)
                 ]
                 if candidates:
                     nx, ny = self.rng.choice(candidates)
-                    self._carve(x, y, nx, ny)
+                    self.carve(x, y, nx, ny)
 
     def generate(self) -> None:
         """Generate the complete maze according to the configured mode."""
-        self._stamp_42_pattern()
-        self._generate_spanning_tree()
+        self.stamp_42_pattern()
+        self.generate_spanning_tree()
 
         if not self.is_perfect_maze:
             loop_target = max(2, (self.width * self.height) // 25)
-            self._add_loops(loop_target)
-            self._reduce_dead_ends()
+            self.add_loops(loop_target)
+            self.reduce_dead_ends()
 
     def shortest_path(self) -> set[tuple[int, int]]:
         """Return the set of cells in a shortest path between endpoints."""
@@ -471,7 +471,7 @@ class Maze:
     def write_to_file(self) -> None:
         """Write the maze grid and solution data to the output file."""
         rows = [
-            "".join(self._cell_hex_code(x, y) for x in range(self.width))
+            "".join(self.cell_hex_code(x, y) for x in range(self.width))
             for y in range(self.height)
         ]
 
