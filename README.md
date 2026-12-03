@@ -191,4 +191,4 @@ We used Claude (an AI assistant made by Anthropic) for these tasks:
 
 - Reviewing the project against the subject.
 - Answering questions and teaching concepts
-- A first draft of this README, which we then edited.d.
+- A first draft of this README, which we then edited.

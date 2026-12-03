@@ -95,40 +95,35 @@ class Maze:
     ]
 
     def stamp_42_pattern(self) -> None:
-        """Stamp the centered 42 logo onto eligible maze cells."""
-        glyph_h = len(self._GLYPH_4)
-        glyph_w = len(self._GLYPH_4[0])
-        total_w = glyph_w * 2 + 1
-
-        if self.width < total_w + 2 or self.height < glyph_h + 2:
+        """Stamp the 42 logo in the middle of the maze."""
+        logo_w = 11
+        logo_h = 7
+        if self.width < logo_w + 2 or self.height < logo_h + 2:
             self.logo_notice = (
-                f"Warning: 42 logo not drawn (maze must be at least "
-                f"{total_w + 2}x{glyph_h + 2})."
+                "Warning: 42 logo not drawn (maze must be at least 13x9)."
             )
             return
 
-        start_x = (self.width - total_w) // 2
-        start_y = (self.height - glyph_h) // 2
-        logo_cells = [
-            (x_offset + col_idx, row_idx)
-            for glyph, x_offset in (
-                (self._GLYPH_4, 0), (self._GLYPH_2, glyph_w + 1)
-            )
-            for row_idx, row in enumerate(glyph)
-            for col_idx, bit in enumerate(row)
-            if bit
-        ]
-        endpoints = {self.entry_coords, self.exit_coords}
-        if any(
-         (start_x + dx, start_y + dy) in endpoints for dx, dy in logo_cells
-        ):
-            raise ValueError(
-                "ENTRY or EXIT overlaps the centered 42 logo; "
-                "choose another cell."
-            )
+        start_x = (self.width - logo_w) // 2
+        start_y = (self.height - logo_h) // 2
 
-        for dx, dy in logo_cells:
-            cell = self.cell(start_x + dx, start_y + dy)
+        logo_cells: list[tuple[int, int]] = []
+        for y in range(logo_h):
+            for x in range(5):
+                if self._GLYPH_4[y][x]:
+                    logo_cells.append((start_x + x, start_y + y))
+                if self._GLYPH_2[y][x]:
+                    logo_cells.append((start_x + x + 6, start_y + y))
+
+        for position in logo_cells:
+            if position == self.entry_coords or position == self.exit_coords:
+                raise ValueError(
+                    "ENTRY or EXIT overlaps the centered 42 logo; "
+                    "choose another cell."
+                )
+
+        for x, y in logo_cells:
+            cell = self.cell(x, y)
             cell.is_stamped = True
             cell.walls = {NORTH: True, EAST: True, SOUTH: True, WEST: True}
 
@@ -161,32 +156,28 @@ class Maze:
         pending_a: tuple[int, int],
         pending_b: tuple[int, int]
     ) -> bool:
-
         """Return whether a 3-by-3 block would become fully open."""
-        cells = [
-            (top_x + dx, top_y + dy) for dy in range(3) for dx in range(3)
-        ]
-        if not all(self.in_bounds(x, y) for x, y in cells):
-            return False
-        if any(self.cell(x, y).is_stamped for x, y in cells):
-            return False
+        pending = {pending_a, pending_b}
 
-        def open_between(a: tuple[int, int], b: tuple[int, int]) -> bool:
-            """Return whether one pair of pending or existing cells is open."""
-            if (a, b) in ((pending_a, pending_b), (pending_b, pending_a)):
-                return True
-            return self.edge_open(*a, *b)
+        for y in range(top_y, top_y + 3):
+            for x in range(top_x, top_x + 3):
+                if not self.in_bounds(x, y) or self.cell(x, y).is_stamped:
+                    return False
 
-        for dy in range(3):
-            for dx in range(2):
-                a, b = (top_x + dx, top_y + dy), (top_x + dx + 1, top_y + dy)
-                if not open_between(a, b):
+        for y in range(top_y, top_y + 3):
+            for x in range(top_x, top_x + 2):
+                if {(x, y), (x + 1, y)} == pending:
+                    continue
+                if not self.edge_open(x, y, x + 1, y):
                     return False
-        for dy in range(2):
-            for dx in range(3):
-                a, b = (top_x + dx, top_y + dy), (top_x + dx, top_y + dy + 1)
-                if not open_between(a, b):
+
+        for y in range(top_y, top_y + 2):
+            for x in range(top_x, top_x + 3):
+                if {(x, y), (x, y + 1)} == pending:
+                    continue
+                if not self.edge_open(x, y, x, y + 1):
                     return False
+
         return True
 
     def carve(self, x1: int, y1: int, x2: int, y2: int) -> None:
