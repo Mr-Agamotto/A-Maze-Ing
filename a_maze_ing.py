@@ -10,16 +10,27 @@ from mazegen.maze import Maze
 def parser(content: str) -> dict[str, Any]:
     """Parse configuration text and validate its required settings."""
     config_dict: dict[str, Any] = {}
-    lines = content.split('\n')
+    lines = content.splitlines()
 
     for line_number, line in enumerate(lines, start=1):
-        if not line.strip() or line.lstrip().startswith("#"):
+        if line == "" or line.startswith("#"):
             continue
+        if line != line.strip():
+            raise ValueError(
+             f"Configuration error on line {line_number}: "
+             f"no spaces or tabs allowed at the start or end"
+             f" of a line."
+            )
         if "=" not in line:
             raise ValueError(
              f"Configuration error on line {line_number}: expected KEY=VALUE."
             )
-        key, value = (part.strip() for part in line.split("=", 1))
+        key, value = line.split("=", 1)
+        if key != key.strip() or value != value.strip():
+            raise ValueError(
+             f"Configuration error on line {line_number}: "
+             f"no spaces or tabs allowed around '='."
+            )
         key = key.upper()
         if not key:
             raise ValueError(
