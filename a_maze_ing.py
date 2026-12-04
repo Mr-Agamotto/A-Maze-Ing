@@ -137,7 +137,7 @@ def main() -> int:
     """Run the application loop and return the process exit status."""
     try:
         filename = input_checker(sys.argv)
-        with open(filename, "r", encoding="utf-8") as config_file_obj:
+        with open(filename, "r") as config_file_obj:
             config_dict = parser(config_file_obj.read())
 
         maze = build_maze(config_dict)
@@ -151,7 +151,7 @@ def main() -> int:
                 os.system("clear")
                 if maze.logo_notice:
                     print(maze.logo_notice)
-                print(f"seed used: {maze.seed!r}")
+                print(f"seed used: {maze.seed}")
                 print(
                     maze.render_ascii(
                      color_logo=True,
@@ -179,8 +179,8 @@ def main() -> int:
             else:
                 print("Invalid choice. Please select 1-4.")
                 input("Press Enter to continue...")
-    except (ValueError, OSError, UnicodeError) as error:
-        print(f"Error: {error}", file=sys.stderr)
+    except (ValueError, OSError) as error:
+        print(f"Error: {error}")
         return 1
     except EOFError:
         print("\nInput closed. Exiting.")
