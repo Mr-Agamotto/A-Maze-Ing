@@ -34,7 +34,7 @@ To use another configuration file: `make run CONFIG=my_config.txt`.
 
 ## Configuration file
 
-One `KEY=VALUE` per line. Lines starting with `#` are comments and empty lines are ignored. Spaces around the key and the value are ignored, keys are not case sensitive, and the same key can't appear twice. Unknown keys are ignored.
+One `KEY=VALUE` per line, with no spaces or tabs at the start or end of the line or around the `=`. Lines starting with `#` (as the very first character) are comments, and empty lines are ignored. Keys are not case sensitive, the same key can't appear twice, and unknown keys are ignored.
 
 ```
 WIDTH=30
@@ -150,8 +150,8 @@ print(maze.shortest_path_directions())  # "SSSENNENESSSENEESENE..."
 
 ### Roles
 
-- **riccastr:** the maze generation in `mazegen/maze.py`, the config parser and the main program in `a_maze_ing.py`, the output file, the Makefile and the package.
-- **mpinto-d:** the `Cell` class in `mazegen/cell.py`, the menu in `ops.py` and testing.
+- **riccastr:** the maze generation in `mazegen/maze.py`, `Cell` class in `mazegen/cell.py`, the output file, the Makefile and the package.
+- **mpinto-d:** the config parser, the menu in `ops.py` and testing.
 
 ### Planning
 
@@ -180,9 +180,9 @@ What could be improved:
 
 ## Resources
 
-- [Maze generation algorithm](https://en.wikipedia.org/wiki/Maze_generation_algorithm), Wikipedia
-- [Maze Generation: Recursive Backtracking](https://weblog.jamisbuck.org/2010/12/27/maze-generation-recursive-backtracking), Jamis Buck
-- [Think Labyrinth: Maze Algorithms](https://www.astrolog.org/labyrnth/algrithm.htm), Walter D. Pullen (perfect and braid mazes)
+- [Maze generation algorithm](https://en.wikipedia.org/wiki/Maze_generation_algorithm)
+- [Maze Generation: Recursive Backtracking](https://weblog.jamisbuck.org/2010/12/27/maze-generation-recursive-backtracking)
+- [Think Labyrinth: Maze Algorithms](https://www.astrolog.org/labyrnth/algrithm.htm)
 - [PEP 257, Docstring Conventions](https://peps.python.org/pep-0257/)
 
 ### How we used AI
